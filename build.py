@@ -21,7 +21,7 @@ SITE_PLAIN = "Franco & Coco"
 HOME_TITLE = "Franco & Coco \u00b7 Family Italian & Mediterranean Recipes"
 HOME_DESC = ("Franco and Coco's library of favorite family recipes: Italian and Mediterranean dinners, "
              "soups, salads, sides and desserts.")
-HOME_IMAGE = "assets/img/duck-a-lorange.jpg"
+HOME_IMAGE = "assets/og/duck-a-lorange.jpg"  # 1200x630 share preview
 SCHEMA_CATEGORY = {"Entree": "Main course", "Appetizer": "Appetizer", "Salads": "Salad", "Soup": "Soup",
                    "Sides": "Side dish", "Dessert": "Dessert", "Breakfast": "Breakfast"}
 
@@ -365,7 +365,10 @@ def recipe_page(r):
     if len(page_title) > 60:
         page_title = f"{t} \u00b7 {SITE_PLAIN}"
     desc = description(r, 155)
-    extra = seo_head(page_title, desc, recipe_url(r), r["image"], t, "article") if r.get("image") else ""
+    og_rel = f"assets/og/{r['slug']}.jpg"
+    if not os.path.exists(os.path.join(ROOT, og_rel)):
+        og_rel = r.get("image")
+    extra = seo_head(page_title, desc, recipe_url(r), og_rel, t, "article") if og_rel else ""
     ld = recipe_jsonld(r)
     if ld:
         extra += jsonld_tag(ld)
