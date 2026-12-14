@@ -1,0 +1,33 @@
+name: Update recipe ratings
+
+on:
+  schedule:
+    - cron: "17 * * * *"   # hourly (GitHub may delay scheduled runs)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-ratings
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch rating counts from Abacus
+        run: python3 scripts/update_ratings.py
+      - name: Commit ratings.json if it changed
+        run: |
+          if [ -n "$(git status --porcelain ratings.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add ratings.json
+            git commit -m "Update recipe ratings snapshot [skip ci]"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          else
+            echo "ratings.json unchanged; nothing to commit."
+          fi

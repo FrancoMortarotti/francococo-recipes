@@ -32,6 +32,9 @@ main{max-width:1100px;margin:0 auto;padding:24px 18px 40px}
 .card-body{padding:12px 16px 16px}
 .card h2{font-size:1.15rem;margin:.35em 0 0}
 .pill{display:inline-block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--olive);background:#eef0e2;border-radius:999px;padding:2px 10px;font-family:system-ui,sans-serif}
+.card-rating{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:.82rem;color:var(--muted);white-space:nowrap}
+.card-rating .avg-stars{font-size:1rem;letter-spacing:1px}
+.card-rating.has-ratings .card-rating-text{color:var(--ink)}
 .empty{text-align:center;color:var(--muted)}
 .originals{text-align:center;font-size:.85rem;color:var(--muted);margin-top:36px}
 .recipe{max-width:860px}
@@ -85,6 +88,8 @@ main{max-width:1100px;margin:0 auto;padding:24px 18px 40px}
   .rate-star svg{width:28px;height:28px}
   .welcome h1{font-size:1.9rem}
   .grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+  .card-rating{font-size:.76rem;gap:4px}
+  .card-rating .avg-stars{font-size:.88rem;letter-spacing:0}
 }
 @media print{
   body{background:#fff;font-size:12pt}

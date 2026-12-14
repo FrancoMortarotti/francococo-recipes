@@ -206,6 +206,13 @@ def recipe_page(r):
     return "\n".join(parts)
 
 
+def card_rating(slug):
+    return (f'<div class="card-rating" data-slug="{e(slug)}">'
+            '<span class="avg-stars" aria-hidden="true"><span class="avg-bg">&#9733;&#9733;&#9733;&#9733;&#9733;</span>'
+            '<span class="avg-fg">&#9733;&#9733;&#9733;&#9733;&#9733;</span></span>'
+            '<span class="card-rating-text">No ratings yet</span></div>')
+
+
 def index_page(recipes):
     cats = [c for c in CATEGORIES if any(r["category"] == c for r in recipes)]
     btns = '<button class="chip active" data-cat="all">All</button>' + "".join(
@@ -216,7 +223,7 @@ def index_page(recipes):
         img = f'<img src="{e(r["image"])}" alt="" loading="lazy">' if r.get("image") else '<div class="noimg">🍽️</div>'
         cards.append(f'''<a class="card" href="recipes/{e(r["slug"])}.html" data-cat="{e(r["category"])}" data-search="{e(search)}">
   <div class="thumb">{img}</div>
-  <div class="card-body"><span class="pill">{e(r["category"])}</span><h2>{e(r["title"])}</h2></div>
+  <div class="card-body"><span class="pill">{e(r["category"])}</span><h2>{e(r["title"])}</h2>{card_rating(r["slug"])}</div>
 </a>''')
     return head(f"{SITE} · Family Recipes", "") + f'''<main class="home">
 <section class="welcome">
@@ -252,6 +259,23 @@ def index_page(recipes):
     chips.forEach(function(x){{x.classList.remove('active');}}); b.classList.add('active'); cat=b.dataset.cat; apply();
   }});}});
   q.addEventListener('input',apply); apply();
+}})();
+(function(){{
+  if(!window.fetch) return;
+  fetch('ratings.json',{{cache:'no-cache'}}).then(function(res){{return res.ok?res.json():null;}}).then(function(data){{
+    var r=(data&&data.ratings)||{{}};
+    [].slice.call(document.querySelectorAll('.card-rating')).forEach(function(el){{
+      var c=r[el.dataset.slug]; if(!c||c.length!==5) return;
+      var n=0,sum=0;
+      for(var i=0;i<5;i++){{ var v=+c[i]||0; n+=v; sum+=(i+1)*v; }}
+      if(!n) return;
+      var avg=sum/n;
+      el.querySelector('.avg-fg').style.width=(avg/5*100).toFixed(1)+'%';
+      el.querySelector('.card-rating-text').textContent=avg.toFixed(1)+' ('+n+')';
+      el.setAttribute('aria-label','Rated '+avg.toFixed(1)+' out of 5 from '+n+(n===1?' rating':' ratings'));
+      el.classList.add('has-ratings');
+    }});
+  }}).catch(function(){{}});
 }})();
 </script>
 ''' + footer("")
