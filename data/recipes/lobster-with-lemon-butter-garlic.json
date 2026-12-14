@@ -25,5 +25,8 @@
   ],
   "pdf": "pdfs/lobster-with-lemon-butter-garlic.pdf",
   "image": "assets/img/lobster-with-lemon-butter-garlic.jpg",
-  "order": 10
+  "order": 10,
+  "meta_description": "Broiled lobster tails with a lemon, garlic and fresh herb butter.",
+  "prep_min": 5,
+  "cook_min": 5
 }

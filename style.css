@@ -78,6 +78,12 @@ main{max-width:1100px;margin:0 auto;padding:24px 18px 40px}
 .pdf{margin-top:24px;font-size:.95rem}
 .site-footer{text-align:center;color:var(--muted);font-size:.85rem;padding:24px 16px 40px;border-top:1px solid var(--line)}
 .site-footer p{margin:.3em 0}
+/* share links */
+.share{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px;font-size:.92rem}
+.share-label{color:var(--muted)}
+.share-link{display:inline-block;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--terracotta);text-decoration:none;font:inherit;cursor:pointer;line-height:1.2}
+.share-link:hover,.share-link:focus-visible{background:var(--terracotta);color:#fff}
+.share-link[hidden]{display:none}
 @media (max-width:700px){
   body{font-size:16px}
   .cols{grid-template-columns:1fr;gap:6px}

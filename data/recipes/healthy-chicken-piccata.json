@@ -25,5 +25,7 @@
   ],
   "pdf": "pdfs/healthy-chicken-piccata.pdf",
   "image": "assets/img/healthy-chicken-piccata.jpg",
-  "order": 4
+  "order": 4,
+  "cuisine": "Italian",
+  "meta_description": "Chicken cutlets pounded thin and cooked with garlic and butter in a white wine, lemon and caper sauce."
 }

@@ -25,5 +25,6 @@
   ],
   "pdf": "pdfs/german-pancakes.pdf",
   "image": "assets/img/german-pancakes.jpg",
-  "order": 37
+  "order": 37,
+  "cuisine": "German"
 }

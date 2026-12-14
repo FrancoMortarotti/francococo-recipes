@@ -4,7 +4,7 @@
 Usage:  python3 build.py
 Writes index.html and recipes/<slug>.html. Standard library only.
 """
-import glob, html, json, os
+import glob, html, json, os, re, struct, subprocess, datetime
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 CATEGORIES = ["Appetizer", "Entree", "Salads", "Soup", "Sides", "Dessert", "Breakfast"]
@@ -15,6 +15,15 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
          '<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">')
 
 e = lambda s: html.escape(str(s), quote=True)
+
+BASE = "https://francococo.com"
+SITE_PLAIN = "Franco & Coco"
+HOME_TITLE = "Franco & Coco \u00b7 Family Italian & Mediterranean Recipes"
+HOME_DESC = ("Franco and Coco's library of favorite family recipes: Italian and Mediterranean dinners, "
+             "soups, salads, sides and desserts.")
+HOME_IMAGE = "assets/img/duck-a-lorange.jpg"
+SCHEMA_CATEGORY = {"Entree": "Main course", "Appetizer": "Appetizer", "Salads": "Salad", "Soup": "Soup",
+                   "Sides": "Side dish", "Dessert": "Dessert", "Breakfast": "Breakfast"}
 
 
 def load():
@@ -29,14 +38,14 @@ def load():
     return recipes
 
 
-def head(title, prefix):
+def head(title, prefix, extra=""):
     return f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
-{FONTS}
+{extra}{FONTS}
 <link rel="stylesheet" href="{prefix}style.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍝</text></svg>">
 </head>
@@ -57,8 +66,8 @@ def footer(prefix):
 """
 
 
-def render_list(items, tag):
-    out, open_list = [], False
+def render_list(items, tag, ids=False):
+    out, open_list, n = [], False, 0
     for it in items:
         if it.startswith("## "):
             if open_list:
@@ -67,7 +76,8 @@ def render_list(items, tag):
         else:
             if not open_list:
                 out.append(f"<{tag}>"); open_list = True
-            out.append(f"<li>{mark_unclear(e(it))}</li>")
+            n += 1
+            out.append(f'<li id="step-{n}">{mark_unclear(e(it))}</li>' if ids else f"<li>{mark_unclear(e(it))}</li>")
     if open_list:
         out.append(f"</{tag}>")
     return "\n".join(out)
@@ -173,13 +183,193 @@ RATING_SCRIPT = """<script>
 </script>"""
 
 
+def jpeg_size(path):
+    """Return (width, height) of a JPEG/PNG file, or None."""
+    try:
+        with open(path, "rb") as fh:
+            d = fh.read()
+        if d[:8] == b"\x89PNG\r\n\x1a\n":
+            return struct.unpack(">II", d[16:24])
+        i = 2
+        while i < len(d):
+            if d[i] != 0xFF:
+                i += 1; continue
+            m = d[i + 1]
+            if m in (0xD8, 0x01) or 0xD0 <= m <= 0xD7:
+                i += 2; continue
+            ln = struct.unpack(">H", d[i + 2:i + 4])[0]
+            if 0xC0 <= m <= 0xCF and m not in (0xC4, 0xC8, 0xCC):
+                h, w = struct.unpack(">HH", d[i + 5:i + 9])
+                return w, h
+            i += 2 + ln
+    except Exception:
+        pass
+    return None
+
+
+def git_date(rel, first=False):
+    """YYYY-MM-DD of the last (or first) commit touching a file; falls back to today."""
+    cmd = ["git", "log", "--format=%cs"] + (["--diff-filter=A", "--follow"] if first else ["-1"]) + ["--", rel]
+    try:
+        out = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=20).stdout.split()
+        if out:
+            return out[-1] if first else out[0]
+    except Exception:
+        pass
+    return datetime.date.today().isoformat()
+
+
+def clean(s):
+    return re.sub(r"\s+", " ", re.sub(r"\[unclear[^\]]*\]", "", str(s))).strip()
+
+
+def trim_text(s, limit):
+    """Whole sentences up to limit chars; else cut at a word boundary with an ellipsis."""
+    s = clean(s)
+    if len(s) <= limit:
+        return s
+    sents = re.findall(r".+?(?:[.!?](?=\s|$)|$)", s)
+    out = ""
+    for sent in sents:
+        if len((out + " " + sent).strip()) > limit:
+            break
+        out = (out + " " + sent).strip()
+    if len(out) >= 60:
+        return out
+    cut = s[:limit - 1].rsplit(" ", 1)[0].rstrip(",;:-")
+    return cut + "\u2026"
+
+
+def description(r, limit):
+    intro = clean(r.get("intro", ""))
+    if len(intro) < 70 and r.get("meta_description"):
+        return trim_text(r["meta_description"], limit)
+    if intro:
+        return trim_text(intro, limit)
+    if r.get("meta_description"):
+        return trim_text(r["meta_description"], limit)
+    return trim_text(f'{r["title"]}: a family recipe from Franco & Coco, with ingredients and step-by-step directions.', limit)
+
+
+def iso_minutes(m):
+    h, mm = divmod(int(m), 60)
+    return "PT" + (f"{h}H" if h else "") + (f"{mm}M" if mm or not h else "")
+
+
+def recipe_url(r):
+    return f"{BASE}/recipes/{r['slug']}.html"
+
+
+def image_url(r):
+    return f"{BASE}/{r['image']}" if r.get("image") else None
+
+
+def recipe_jsonld(r):
+    steps = r.get("steps", [])
+    if not steps:
+        return None  # no instructions yet: do not emit Recipe markup
+    d = {"@context": "https://schema.org", "@type": "Recipe", "name": clean(r["title"])}
+    if r.get("image"):
+        d["image"] = [image_url(r)]
+    d["description"] = description(r, 200)
+    d["author"] = {"@type": "Person", "name": "Franco"}
+    d["datePublished"] = git_date(f"data/recipes/{r['slug']}.json", first=True)
+    d["dateModified"] = git_date(f"data/recipes/{r['slug']}.json")
+    if SCHEMA_CATEGORY.get(r.get("category")):
+        d["recipeCategory"] = SCHEMA_CATEGORY[r["category"]]
+    if r.get("cuisine"):
+        d["recipeCuisine"] = r["cuisine"]
+    if r.get("keywords"):
+        d["keywords"] = r["keywords"]
+    for key, field in (("prep_min", "prepTime"), ("cook_min", "cookTime"), ("total_min", "totalTime")):
+        if r.get(key):
+            d[field] = iso_minutes(r[key])
+    d["recipeIngredient"] = [clean(i) for i in r.get("ingredients", []) if not i.startswith("## ")]
+    d["recipeInstructions"] = [{"@type": "HowToStep", "text": clean(t), "url": f"{recipe_url(r)}#step-{n}"}
+                               for n, t in enumerate([t for t in steps if not t.startswith("## ")], 1)]
+    return d
+
+
+def jsonld_tag(d):
+    txt = json.dumps(d, ensure_ascii=False, indent=2).replace("</", "<\\/")
+    return f'<script type="application/ld+json">\n{txt}\n</script>\n'
+
+
+def seo_head(title, desc, url, image_rel, image_alt, og_type):
+    """Description, canonical, robots, Open Graph and Twitter tags (all URLs absolute https://francococo.com/...)."""
+    img = f"{BASE}/{image_rel}"
+    size = jpeg_size(os.path.join(ROOT, image_rel))
+    tags = [
+        f'<meta name="description" content="{e(desc)}">',
+        f'<link rel="canonical" href="{e(url)}">',
+        '<meta name="robots" content="index,follow,max-image-preview:large">',
+        '<meta name="theme-color" content="#b4532a">',
+        f'<meta property="og:type" content="{og_type}">',
+        f'<meta property="og:site_name" content="{e(SITE_PLAIN)}">',
+        f'<meta property="og:title" content="{e(title)}">',
+        f'<meta property="og:description" content="{e(desc)}">',
+        f'<meta property="og:url" content="{e(url)}">',
+        f'<meta property="og:image" content="{e(img)}">',
+    ]
+    if size:
+        tags += [f'<meta property="og:image:width" content="{size[0]}">', f'<meta property="og:image:height" content="{size[1]}">']
+    tags += [
+        f'<meta property="og:image:alt" content="{e(image_alt)}">',
+        '<meta name="twitter:card" content="summary_large_image">',
+        f'<meta name="twitter:title" content="{e(title)}">',
+        f'<meta name="twitter:description" content="{e(desc)}">',
+        f'<meta name="twitter:image" content="{e(img)}">',
+    ]
+    return "\n".join(tags) + "\n"
+
+
+def share_buttons(r):
+    """Plain links only (no third-party scripts); copy-link is a tiny same-page script."""
+    from urllib.parse import quote
+    url, title = recipe_url(r), clean(r["title"])
+    q = lambda v: quote(v, safe="")
+    links = []
+    if r.get("image"):
+        links.append(("Pinterest", f"https://www.pinterest.com/pin/create/button/?url={q(url)}&media={q(image_url(r))}&description={q(title)}"))
+    links += [("Facebook", f"https://www.facebook.com/sharer/sharer.php?u={q(url)}"),
+              ("X", f"https://twitter.com/intent/tweet?url={q(url)}&text={q(title)}"),
+              ("Email", f"mailto:?subject={q(title)}&body={q('Check out this recipe: ' + url)}")]
+    items = "".join(
+        f'<a class="share-link" href="{e(h)}"' + ('' if n == "Email" else ' target="_blank" rel="noopener noreferrer"') + f'>{n}</a>'
+        for n, h in links)
+    return ('<div class="share no-print" aria-label="Share this recipe"><span class="share-label">Share:</span>'
+            + items + f'<button type="button" class="share-link share-copy" data-url="{e(url)}" hidden>Copy link</button></div>')
+
+
+SHARE_SCRIPT = """<script>
+(function(){
+  var b=document.querySelector('.share-copy'); if(!b||!navigator.clipboard||!navigator.clipboard.writeText) return;
+  b.hidden=false;
+  b.addEventListener('click',function(){
+    navigator.clipboard.writeText(b.getAttribute('data-url')).then(function(){
+      b.textContent='Link copied'; setTimeout(function(){b.textContent='Copy link';},2000);
+    },function(){});
+  });
+})();
+</script>"""
+
+
 def recipe_page(r):
     p = "../"
     meta = []
     if r.get("category"): meta.append(f'<span class="pill">{e(r["category"])}</span>')
     if r.get("servings"): meta.append(f'<span>Serves {e(r["servings"])}</span>')
     if r.get("time"): meta.append(f'<span>{e(r["time"])}</span>')
-    parts = [head(f'{e(r["title"])} · {SITE}', p), '<main class="recipe">',
+    t = clean(r["title"])
+    page_title = f"{t} Recipe \u00b7 {SITE_PLAIN}"
+    if len(page_title) > 60:
+        page_title = f"{t} \u00b7 {SITE_PLAIN}"
+    desc = description(r, 155)
+    extra = seo_head(page_title, desc, recipe_url(r), r["image"], t, "article") if r.get("image") else ""
+    ld = recipe_jsonld(r)
+    if ld:
+        extra += jsonld_tag(ld)
+    parts = [head(e(page_title), p, extra), '<main class="recipe">',
              f'<p class="back no-print"><a href="{p}index.html">&larr; All recipes</a></p>',
              '<article>',
              f'<h1>{e(r["title"])}</h1>',
@@ -187,13 +377,14 @@ def recipe_page(r):
              f'<div class="meta">{" ".join(meta)}</div>']
     if r.get("image"):
         parts.append(f'<img class="hero" src="{p}{e(r["image"])}" alt="{e(r["title"])}">')
+    parts.append(share_buttons(r))
     if r.get("intro"):
         parts.append(f'<p class="intro">{mark_unclear(e(r["intro"]))}</p>')
     parts.append('<div class="cols">')
     parts.append('<section class="ingredients"><h2>Ingredients</h2>' + render_list(r.get("ingredients", []), "ul") + '</section>')
     steps = r.get("steps", [])
     parts.append('<section class="steps"><h2>Instructions</h2>' +
-                 (render_list(steps, "ol") if steps else '<p class="unclear">No instructions were included on the original page.</p>') +
+                 (render_list(steps, "ol", ids=True) if steps else '<p class="unclear">No instructions were included on the original page.</p>') +
                  '</section>')
     parts.append('</div>')
     if r.get("notes"):
@@ -202,6 +393,7 @@ def recipe_page(r):
         parts.append(f'<p class="pdf no-print"><a href="{p}{e(r["pdf"])}">View the original recipe page (PDF)</a> &middot; <a href="#" onclick="window.print();return false;">Print this recipe</a></p>')
     parts.append('</article></main>')
     parts.append(RATING_SCRIPT)
+    parts.append(SHARE_SCRIPT)
     parts.append(footer(p))
     return "\n".join(parts)
 
@@ -225,7 +417,8 @@ def index_page(recipes):
   <div class="thumb">{img}</div>
   <div class="card-body"><span class="pill">{e(r["category"])}</span><h2>{e(r["title"])}</h2>{card_rating(r["slug"])}</div>
 </a>''')
-    return head(f"{SITE} · Family Recipes", "") + f'''<main class="home">
+    home_extra = seo_head(HOME_TITLE, HOME_DESC, BASE + "/", HOME_IMAGE, "A festive plated duck dinner", "website")
+    return head(e(HOME_TITLE), "", home_extra) + f'''<main class="home">
 <section class="welcome">
   <h1>Franco's Family Recipes</h1>
   <p class="lede">Franco and Coco's Library of Favorite Recipes</p>
@@ -281,6 +474,22 @@ def index_page(recipes):
 ''' + footer("")
 
 
+def write_robots_and_sitemap(recipes):
+    with open(os.path.join(ROOT, "robots.txt"), "w", encoding="utf-8") as fh:
+        fh.write(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
+    urls = []
+    for r in recipes:
+        urls.append((recipe_url(r), git_date(f"data/recipes/{r['slug']}.json")))
+    home_date = max([d for _, d in urls] + [git_date("build.py")])
+    rows = [(BASE + "/", home_date)] + sorted(urls)
+    xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for loc, d in rows:
+        xml.append(f"  <url><loc>{html.escape(loc)}</loc><lastmod>{d}</lastmod></url>")
+    xml.append("</urlset>")
+    with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as fh:
+        fh.write("\n".join(xml) + "\n")
+
+
 def main():
     recipes = load()
     os.makedirs(os.path.join(ROOT, "recipes"), exist_ok=True)
@@ -289,6 +498,7 @@ def main():
             fh.write(recipe_page(r))
     with open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8") as fh:
         fh.write(index_page(recipes))
+    write_robots_and_sitemap(recipes)
     print(f"Built {len(recipes)} recipes.")
 
 

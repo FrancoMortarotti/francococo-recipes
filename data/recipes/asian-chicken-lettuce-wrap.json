@@ -33,5 +33,7 @@
   ],
   "pdf": "pdfs/asian-chicken-lettuce-wrap.pdf",
   "image": "assets/img/asian-chicken-lettuce-wrap.jpg",
-  "order": 7
+  "order": 7,
+  "cuisine": "Asian",
+  "meta_description": "Ground chicken cooked with water chestnuts and peppers in a soy, hoisin and peanut butter sauce, served in lettuce wraps."
 }

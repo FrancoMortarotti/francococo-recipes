@@ -34,5 +34,7 @@
   ],
   "pdf": "pdfs/osso-buco-alla-milanese.pdf",
   "image": "assets/img/osso-buco-alla-milanese.jpg",
-  "order": 12
+  "order": 12,
+  "cuisine": "Italian",
+  "meta_description": "Veal shanks cooked with a bouquet garni of rosemary, thyme and bay leaf, Milanese style."
 }

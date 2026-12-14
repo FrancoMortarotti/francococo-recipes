@@ -27,5 +27,6 @@
   "unclear": false,
   "pdf": "pdfs/caesar-salad-dressing.pdf",
   "image": "assets/img/caesar-salad-dressing.jpg",
-  "order": 21
+  "order": 21,
+  "meta_description": "Caesar salad dressing made with mayonnaise, garlic, anchovies, Parmesan, Dijon mustard and heavy cream."
 }

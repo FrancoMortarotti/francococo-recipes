@@ -19,5 +19,6 @@
   ],
   "pdf": "pdfs/stuffed-baked-tomatoes.pdf",
   "image": "assets/img/stuffed-baked-tomatoes.jpg",
-  "order": 29
+  "order": 29,
+  "meta_description": "Tomatoes stuffed with Italian bread crumbs, Parmesan, cheddar and butter, then baked."
 }

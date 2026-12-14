@@ -27,5 +27,6 @@
   "unclear": false,
   "pdf": "pdfs/italian-string-beans.pdf",
   "image": "assets/img/italian-string-beans.jpg",
-  "order": 32
+  "order": 32,
+  "cuisine": "Italian"
 }

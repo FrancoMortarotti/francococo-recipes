@@ -39,5 +39,6 @@
   ],
   "pdf": "pdfs/artichokes-and-dipping-sauces.pdf",
   "image": "assets/img/artichokes-and-dipping-sauces.jpg",
-  "order": 0
+  "order": 0,
+  "meta_description": "Artichokes cooked with garlic, lemon and bay leaf, served with butter and Parmesan dipping sauces."
 }

@@ -25,5 +25,6 @@
   ],
   "pdf": "pdfs/chicken-in-white-wine-and-garlic.pdf",
   "image": "assets/img/chicken-in-white-wine-and-garlic.jpg",
-  "order": 13
+  "order": 13,
+  "meta_description": "Chicken cutlets dredged in flour and sauteed in a garlic and dry white wine sauce."
 }

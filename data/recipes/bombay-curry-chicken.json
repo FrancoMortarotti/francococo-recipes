@@ -26,5 +26,7 @@
   "notes": [],
   "pdf": "pdfs/bombay-curry-chicken.pdf",
   "image": "assets/img/bombay-curry-chicken.jpg",
-  "order": 16
+  "order": 16,
+  "cuisine": "Indian",
+  "meta_description": "Chicken pieces cooked with garlic, turmeric, chili and other spices in a Bombay-style curry."
 }

@@ -42,5 +42,7 @@
   ],
   "pdf": "pdfs/chicken-cacciatore.pdf",
   "image": "assets/img/chicken-cacciatore.jpg",
-  "order": 8
+  "order": 8,
+  "cuisine": "Italian",
+  "meta_description": "Bone-in chicken thighs cooked with onion, garlic, bell peppers, mushrooms and tomatoes in the style of chicken cacciatore."
 }

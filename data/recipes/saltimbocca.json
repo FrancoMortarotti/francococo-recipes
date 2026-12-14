@@ -25,5 +25,6 @@
   ],
   "pdf": "pdfs/saltimbocca.pdf",
   "image": "assets/img/saltimbocca.jpg",
-  "order": 19
+  "order": 19,
+  "cuisine": "Italian"
 }

@@ -27,5 +27,7 @@
   "notes": [],
   "pdf": "pdfs/rustic-pear-tart.pdf",
   "image": "assets/img/rustic-pear-tart.jpg",
-  "order": 33
+  "order": 33,
+  "meta_description": "A rustic tart made with thinly sliced pear, cinnamon and nutmeg.",
+  "total_min": 75
 }

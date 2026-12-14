@@ -22,5 +22,7 @@
   ],
   "pdf": "pdfs/waldorf-salad.pdf",
   "image": "assets/img/waldorf-salad.jpg",
-  "order": 25
+  "order": 25,
+  "cuisine": "American",
+  "meta_description": "A Waldorf salad, a classic first presented at the Waldorf Astoria Hotel in 1893."
 }

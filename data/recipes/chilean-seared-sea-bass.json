@@ -21,5 +21,7 @@
   ],
   "pdf": "pdfs/chilean-seared-sea-bass.pdf",
   "image": "assets/img/chilean-seared-sea-bass.jpg",
-  "order": 5
+  "order": 5,
+  "cuisine": "Chilean",
+  "meta_description": "Chilean sea bass pan-seared in olive oil and butter, finished with garlic and lemon."
 }

@@ -32,5 +32,8 @@
   ],
   "pdf": "pdfs/mediterranean-chicken-kebab.pdf",
   "image": "assets/img/mediterranean-chicken-kebab.jpg",
-  "order": 18
+  "order": 18,
+  "cuisine": "Mediterranean",
+  "prep_min": 20,
+  "cook_min": 15
 }

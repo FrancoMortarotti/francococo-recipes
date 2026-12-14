@@ -28,5 +28,8 @@
   "notes": [],
   "pdf": "pdfs/creamy-parmesan-risotto.pdf",
   "image": "assets/img/creamy-parmesan-risotto.jpg",
-  "order": 30
+  "order": 30,
+  "cuisine": "Italian",
+  "cook_min": 40,
+  "total_min": 40
 }

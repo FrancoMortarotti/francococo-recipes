@@ -38,5 +38,7 @@
   ],
   "pdf": "pdfs/the-most-incredible-ratatouille.pdf",
   "image": "assets/img/the-most-incredible-ratatouille.jpg",
-  "order": 28
+  "order": 28,
+  "cuisine": "French",
+  "meta_description": "A ratatouille of eggplant, tomatoes, squash, zucchini, peppers and onion."
 }

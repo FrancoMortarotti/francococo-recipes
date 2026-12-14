@@ -28,5 +28,6 @@
   ],
   "pdf": "pdfs/italian-veal-stew-spezzatino.pdf",
   "image": "assets/img/italian-veal-stew-spezzatino.jpg",
-  "order": 11
+  "order": 11,
+  "cuisine": "Italian"
 }

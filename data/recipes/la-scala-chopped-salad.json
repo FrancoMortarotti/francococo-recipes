@@ -27,5 +27,6 @@
   "unclear": false,
   "pdf": "pdfs/la-scala-chopped-salad.pdf",
   "image": "assets/img/la-scala-chopped-salad.jpg",
-  "order": 23
+  "order": 23,
+  "cuisine": "Italian"
 }

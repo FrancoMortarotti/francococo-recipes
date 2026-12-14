@@ -23,5 +23,6 @@
   "notes": [],
   "pdf": "pdfs/5-ingredient-meatloaf.pdf",
   "image": "assets/img/5-ingredient-meatloaf.jpg",
-  "order": 15
+  "order": 15,
+  "cuisine": "American"
 }

@@ -23,5 +23,7 @@
   "notes": [],
   "pdf": "pdfs/chateaubriand-du-zermatt.pdf",
   "image": "assets/img/chateaubriand-du-zermatt.jpg",
-  "order": 6
+  "order": 6,
+  "cuisine": "French",
+  "meta_description": "Chateaubriand beef tenderloin marinated with garlic and teriyaki, browned in butter and olive oil, then roasted."
 }

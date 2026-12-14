@@ -32,5 +32,7 @@
   ],
   "pdf": "pdfs/sole-meuniere-with-balsamic-butter-sauce.pdf",
   "image": "assets/img/sole-meuniere-with-balsamic-butter-sauce.jpg",
-  "order": 22
+  "order": 22,
+  "cuisine": "French",
+  "meta_description": "Sole fillets soaked in milk, floured and pan-fried, served with a balsamic butter sauce."
 }

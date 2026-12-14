@@ -1,7 +1,7 @@
 {
   "src": "01M588ANH2XT2B14E0RZ4FVTWN",
   "slug": "duck-a-lorange",
-  "title": "Duck a l'Orange",
+  "title": "Duck à l'Orange",
   "category": "Entree",
   "intro": "This is a recipe for two whole ducks cooked side by side. And because you are roasting whole ducks, you can cook them until they're well done, which will result in the crispiest skin and incredible flavor.",
   "ingredients": [
@@ -43,5 +43,6 @@
   "unclear": false,
   "pdf": "pdfs/duck-a-lorange.pdf",
   "image": "assets/img/duck-a-lorange.jpg",
-  "order": 20
+  "order": 20,
+  "cuisine": "French"
 }

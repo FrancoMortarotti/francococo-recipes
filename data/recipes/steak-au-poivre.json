@@ -20,5 +20,7 @@
   ],
   "pdf": "pdfs/steak-au-poivre.pdf",
   "image": "assets/img/steak-au-poivre.jpg",
-  "order": 14
+  "order": 14,
+  "cuisine": "French",
+  "meta_description": "Tenderloin steaks crusted with peppercorns, served with a Cognac and cream sauce."
 }

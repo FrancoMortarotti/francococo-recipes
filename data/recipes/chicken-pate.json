@@ -1,7 +1,7 @@
 {
   "src": "01M58861F9HQGERKNRGD2R3MD4",
   "slug": "chicken-pate",
-  "title": "Chicken Pate",
+  "title": "Chicken Pâté",
   "category": "Appetizer",
   "ingredients": [
     "1 1/2 sticks (3/4 cup) unsalted butter (or half and add melted bone marrow)",
@@ -26,5 +26,6 @@
   ],
   "pdf": "pdfs/chicken-pate.pdf",
   "image": "assets/img/chicken-pate.jpg",
-  "order": 2
+  "order": 2,
+  "meta_description": "A smooth chicken liver pâté made with butter, onion, garlic, fresh herbs and bourbon."
 }

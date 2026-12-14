@@ -27,5 +27,6 @@
   ],
   "pdf": "pdfs/rainy-day-corn-chowder.pdf",
   "image": "assets/img/rainy-day-corn-chowder.jpg",
-  "order": 26
+  "order": 26,
+  "meta_description": "A corn chowder with shredded chicken, bacon, bell pepper, onion and jalapeno."
 }

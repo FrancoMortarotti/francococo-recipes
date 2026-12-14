@@ -26,5 +26,6 @@
   "unclear": false,
   "pdf": "pdfs/asparagus-soup.pdf",
   "image": "assets/img/asparagus-soup.jpg",
-  "order": 24
+  "order": 24,
+  "meta_description": "A creamy asparagus soup made with onions, garlic, chicken broth, lemon juice, Parmigiano-Reggiano and heavy cream."
 }

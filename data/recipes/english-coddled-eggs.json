@@ -18,5 +18,7 @@
   ],
   "pdf": "pdfs/english-coddled-eggs.pdf",
   "image": "assets/img/english-coddled-eggs.jpg",
-  "order": 38
+  "order": 38,
+  "cuisine": "English",
+  "meta_description": "Coddled eggs, a fairly simple English breakfast. Ingredients and step-by-step instructions from the Franco & Coco family recipe library."
 }

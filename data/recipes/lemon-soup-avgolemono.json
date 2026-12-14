@@ -24,5 +24,6 @@
   ],
   "pdf": "pdfs/lemon-soup-avgolemono.pdf",
   "image": "assets/img/lemon-soup-avgolemono.jpg",
-  "order": 27
+  "order": 27,
+  "cuisine": "Greek"
 }

@@ -1,7 +1,7 @@
 {
   "src": "01M58861F55Y366QR75FBZ4Q9D",
   "slug": "simple-hummus",
-  "title": "Excelent Simple Hummas Recipe",
+  "title": "Simple Hummus",
   "category": "Appetizer",
   "intro": "My favorite hummus recipe! With a few simple tricks, you can make the best creamy, smooth homemade hummus, and yes, it’s better than chemical processed store-bought.",
   "ingredients": [
@@ -25,5 +25,6 @@
   ],
   "pdf": "pdfs/simple-hummus.pdf",
   "image": "assets/img/simple-hummus.jpg",
-  "order": 1
+  "order": 1,
+  "cuisine": "Middle Eastern"
 }
