@@ -37,6 +37,27 @@ main{max-width:1100px;margin:0 auto;padding:24px 18px 40px}
 .recipe{max-width:860px}
 .recipe article{background:var(--paper);border-radius:16px;box-shadow:var(--shadow);padding:28px 32px}
 .recipe h1{font-size:2.3rem;margin:0 0 .3em}
+.rating{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;margin:.1em 0 14px}
+.rating-summary,.rating-input{display:inline-flex;align-items:center;gap:8px}
+.avg-stars{position:relative;display:inline-block;font-family:system-ui,"Segoe UI Symbol",sans-serif;font-size:1.25rem;line-height:1;letter-spacing:2px;white-space:nowrap}
+.avg-stars[hidden]{display:none}
+.avg-bg{color:#e3d5c2}
+.avg-fg{position:absolute;left:0;top:0;overflow:hidden;width:0;color:#d99a2b}
+.rating-text{color:var(--muted);font-size:.95rem}
+.rating.down .rating-text{font-style:italic}
+.rate-label{color:var(--muted);font-size:.9rem}
+.rating.rated .rate-label{display:none}
+.rate-stars{display:inline-flex;gap:1px}
+.rate-star{background:none;border:0;padding:3px 2px;margin:0;cursor:pointer;line-height:0;border-radius:4px;color:#cdbfae;-webkit-tap-highlight-color:transparent}
+.rate-star svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;transition:transform .12s}
+.rate-star.on{color:#d99a2b}
+.rate-star.on svg{fill:currentColor}
+.rate-star:hover svg{transform:scale(1.12)}
+.rate-star:focus-visible{outline:2px solid var(--terracotta);outline-offset:1px}
+.rate-star:disabled{cursor:default}
+.rate-star:disabled:hover svg{transform:none}
+.rate-yours{color:var(--olive);font-size:.9rem}
+.rate-yours:empty{display:none}
 .meta{display:flex;flex-wrap:wrap;gap:14px;align-items:center;color:var(--muted);margin-bottom:18px}
 .hero{width:100%;max-height:480px;object-fit:cover;border-radius:12px;margin-bottom:18px}
 .intro{font-style:italic;color:var(--muted)}
@@ -59,6 +80,9 @@ main{max-width:1100px;margin:0 auto;padding:24px 18px 40px}
   .cols{grid-template-columns:1fr;gap:6px}
   .recipe article{padding:20px 18px}
   .recipe h1{font-size:1.9rem}
+  .rating{gap:4px 16px;margin-bottom:12px}
+  .rate-star{padding:5px 3px}
+  .rate-star svg{width:28px;height:28px}
   .welcome h1{font-size:1.9rem}
   .grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
 }

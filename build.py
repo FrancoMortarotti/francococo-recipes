@@ -79,6 +79,100 @@ def mark_unclear(s):
     return re.sub(r"\[(unclear[^\]]*)\]", r'<span class="unclear">[\1]</span>', s)
 
 
+STAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/></svg>'
+
+
+def rating_widget(slug):
+    stars = "".join(
+        f'<button type="button" class="rate-star" data-star="{i}" role="radio" aria-checked="false" '
+        f'aria-label="{i} star{"s" if i > 1 else ""}" title="{i} star{"s" if i > 1 else ""}">{STAR_SVG}</button>'
+        for i in range(1, 6))
+    avg = ('<span class="avg-stars" aria-hidden="true"><span class="avg-bg">★★★★★</span>'
+           '<span class="avg-fg">★★★★★</span></span>')
+    return (f'<div class="rating no-print" data-rating="{e(slug)}">'
+            f'<div class="rating-summary">{avg}<span class="rating-text" aria-live="polite"></span></div>'
+            f'<div class="rating-input"><span class="rate-label">Rate:</span>'
+            f'<span class="rate-stars" role="radiogroup" aria-label="Rate this recipe">{stars}</span>'
+            f'<span class="rate-yours" aria-live="polite"></span></div>'
+            '</div>')
+
+
+RATING_SCRIPT = """<script>
+(function(){
+  var box=document.querySelector('.rating'); if(!box||!window.fetch) return;
+  var slug=box.getAttribute('data-rating'), KEY='francococo-rating:'+slug;
+  var API='https://abacus.jasoncameron.dev', NS='francococo';
+  var avgBox=box.querySelector('.avg-stars'), fg=box.querySelector('.avg-fg'), text=box.querySelector('.rating-text');
+  var stars=[].slice.call(box.querySelectorAll('.rate-star')), yours=box.querySelector('.rate-yours');
+  var counts=null, mine=0, busy=false, down=false;
+  try{ var v=parseInt(localStorage.getItem(KEY),10); if(v>=1&&v<=5) mine=v; }catch(e){}
+  function req(op,star){
+    var ctl=window.AbortController?new AbortController():null;
+    var t=ctl?setTimeout(function(){ctl.abort();},8000):null;
+    return fetch(API+'/'+op+'/'+NS+'/'+encodeURIComponent(slug+'-s'+star),{credentials:'omit',signal:ctl?ctl.signal:undefined})
+      .then(function(res){
+        if(t)clearTimeout(t);
+        if(res.status===404&&op==='get') return 0;
+        if(!res.ok) return null;
+        return res.json().then(function(j){return (j&&typeof j.value==='number')?j.value:null;},function(){return null;});
+      }).catch(function(){ if(t)clearTimeout(t); return null; });
+  }
+  function renderStars(hover){
+    var fill=hover||mine;
+    stars.forEach(function(b,i){
+      b.classList.toggle('on',i<fill);
+      b.setAttribute('aria-checked',(i+1===mine)?'true':'false');
+      b.disabled=!!mine||busy;
+    });
+    box.classList.toggle('rated',!!mine);
+    yours.textContent=mine?('Your rating: '+mine+' star'+(mine>1?'s':'')):'';
+  }
+  function renderSummary(){
+    if(down){ avgBox.hidden=true; text.textContent='Ratings unavailable'; box.classList.add('down'); return; }
+    box.classList.remove('down');
+    if(!counts){ avgBox.hidden=true; text.textContent=''; return; }
+    avgBox.hidden=false;
+    var n=0,sum=0;
+    for(var i=0;i<5;i++){ n+=counts[i]; sum+=(i+1)*counts[i]; }
+    if(!n){ fg.style.width='0%'; text.textContent='No ratings yet'; return; }
+    var avg=sum/n;
+    fg.style.width=(avg/5*100).toFixed(1)+'%';
+    text.textContent=avg.toFixed(1)+' ('+n+(n===1?' rating':' ratings')+')';
+  }
+  function load(){
+    return Promise.all([1,2,3,4,5].map(function(s){return req('get',s);})).then(function(r){
+      if(r.some(function(x){return x===null;})){ down=true; counts=null; }
+      else { down=false; counts=r; }
+      renderSummary();
+    });
+  }
+  function preview(n){ if(!mine&&!busy) renderStars(n); }
+  stars.forEach(function(b){
+    var n=parseInt(b.getAttribute('data-star'),10);
+    b.addEventListener('mouseenter',function(){preview(n);});
+    b.addEventListener('focus',function(){preview(n);});
+    b.addEventListener('click',function(){
+      if(mine||busy) return;
+      busy=true; renderStars(n);
+      req('hit',n).then(function(val){
+        busy=false;
+        if(val===null){ renderStars(0); yours.textContent='Could not save your rating. Please try again.'; return; }
+        mine=n; try{localStorage.setItem(KEY,String(n));}catch(e){}
+        renderStars(0);
+        if(counts){ counts[n-1]=Math.max(counts[n-1]+1,val); down=false; renderSummary(); }
+        load();
+      });
+    });
+  });
+  var grp=box.querySelector('.rate-stars');
+  grp.addEventListener('mouseleave',function(){preview(0);});
+  grp.addEventListener('focusout',function(){preview(0);});
+  renderStars(0); renderSummary();
+  load();
+})();
+</script>"""
+
+
 def recipe_page(r):
     p = "../"
     meta = []
@@ -89,6 +183,7 @@ def recipe_page(r):
              f'<p class="back no-print"><a href="{p}index.html">&larr; All recipes</a></p>',
              '<article>',
              f'<h1>{e(r["title"])}</h1>',
+             rating_widget(r["slug"]),
              f'<div class="meta">{" ".join(meta)}</div>']
     if r.get("image"):
         parts.append(f'<img class="hero" src="{p}{e(r["image"])}" alt="{e(r["title"])}">')
@@ -106,6 +201,7 @@ def recipe_page(r):
     if r.get("pdf"):
         parts.append(f'<p class="pdf no-print"><a href="{p}{e(r["pdf"])}">View the original recipe page (PDF)</a> &middot; <a href="#" onclick="window.print();return false;">Print this recipe</a></p>')
     parts.append('</article></main>')
+    parts.append(RATING_SCRIPT)
     parts.append(footer(p))
     return "\n".join(parts)
 
