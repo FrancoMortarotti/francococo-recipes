@@ -264,6 +264,14 @@ def image_url(r):
     return f"{BASE}/{r['image']}" if r.get("image") else None
 
 
+def pinterest_media_url(r):
+    """Tall Pinterest pin image (assets/pins/<slug>.jpg) when one exists, else the recipe photo."""
+    pin_rel = f"assets/pins/{r['slug']}.jpg"
+    if os.path.exists(os.path.join(ROOT, pin_rel)):
+        return f"{BASE}/{pin_rel}"
+    return image_url(r)
+
+
 def recipe_jsonld(r):
     steps = r.get("steps", [])
     if not steps:
@@ -330,7 +338,7 @@ def share_buttons(r):
     q = lambda v: quote(v, safe="")
     links = []
     if r.get("image"):
-        links.append(("Pinterest", f"https://www.pinterest.com/pin/create/button/?url={q(url)}&media={q(image_url(r))}&description={q(title)}"))
+        links.append(("Pinterest", f"https://www.pinterest.com/pin/create/button/?url={q(url)}&media={q(pinterest_media_url(r))}&description={q(title)}"))
     links += [("Facebook", f"https://www.facebook.com/sharer/sharer.php?u={q(url)}"),
               ("X", f"https://twitter.com/intent/tweet?url={q(url)}&text={q(title)}"),
               ("Email", f"mailto:?subject={q(title)}&body={q('Check out this recipe: ' + url)}")]
